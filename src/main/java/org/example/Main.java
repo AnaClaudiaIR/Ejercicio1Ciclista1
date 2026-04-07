@@ -5,33 +5,31 @@ import java.util.Scanner;
 
 public class Main {
     public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
         //Try para hacer la conexión
         try (Connection connection = DriverManager.getConnection(
                 DBConfig.getUrl(),
                 DBConfig.getUser(),
                 DBConfig.getPassword()
         );  Statement statement = connection.createStatement()) {
-            connection.setAutoCommit(false); //Desactivar el commit automático
 
-            //Try para intentar meter los datos --> Si no sale hace rollback
-            try (PreparedStatement preparedStatement = connection.prepareStatement("INSERT INTO EMPLEADO (ID,NOMBRE,SALARIO) VALUES (?,?,?)")) {
-                preparedStatement.setInt(1, 10);
-                preparedStatement.setString(2, "Musaraña Lopez");
-                preparedStatement.setDouble(3, 267.00);
-                preparedStatement.executeUpdate();
+            System.out.println("Conexión establecida."); //Aviso de la conexión establecida.
 
-                preparedStatement.setInt(1, 15);
-                preparedStatement.setString(2, "Fabricia");
-                preparedStatement.setDouble(3, 40.00);
-                preparedStatement.executeUpdate();
+            //Consulta
+            String consulta = "SELECT C.NOMBRE AS CICLISTA, C.ID_CICLISTA, C.NACIONALIDAD, C.EDAD, E.NOMBRE AS EQUIPO\n" +
+                    "FROM CICLISTA C JOIN EQUIPO E USING (ID_EQUIPO)" +
+                    " ORDER BY ID_CICLISTA";
+            PreparedStatement preparedStatement = connection.prepareStatement(consulta);
+            ResultSet resultSet = preparedStatement.executeQuery();
 
-                connection.commit(); //Hacer el commit al acabar
-                System.out.println("Transacción exitosa");
+            //Mientras haya resultados --> imprimirlos
+            while (resultSet.next()) {
+                String id =  resultSet.getString("id_ciclista");
+                String ciclista = resultSet.getString("ciclista");
+                String nacionalidad = resultSet.getString("nacionalidad");
+                String equipo = resultSet.getString("equipo");
+                int edad = resultSet.getInt("edad");
 
-            } catch (SQLException e) {
-                connection.rollback(); //Hacer rollback de todo si hay más de una operación
-                System.out.println("Error al hacer la operación -> " + e.getMessage());
+                System.out.println(id + "-" +ciclista + "-" + nacionalidad + "-" + edad + "-" + equipo);
             }
         } catch (SQLException e){
             System.out.println("ERROR -> "+e.getMessage());
